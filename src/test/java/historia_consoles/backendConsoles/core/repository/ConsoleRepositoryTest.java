@@ -19,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ContextConfiguration;
+import historia_consoles.backendConsoles.PostgresIntegrationTest;
 
 import java.time.LocalDate;
 
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ContextConfiguration(classes = BackendConsolesApplication.class)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @DisplayName("Testes de console com e sem lista")
-class ConsoleRepositoryTest {
+class ConsoleRepositoryTest extends PostgresIntegrationTest {
 
     @Autowired
     private ConsoleRepository repository;

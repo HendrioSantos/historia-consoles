@@ -8,15 +8,18 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-// aqui poderia ter a @Repository, porém a spring data jpa já faz isso em tempo de execução
+@Repository
 public interface JogoRepository extends JpaRepository<Jogo, Long> {
     @EntityGraph(attributePaths = {"console", "console.geracao"})
     Optional<Jogo> findByIdAndAtivoTrue(Long id);
     Page<Jogo> findAllByAtivoTrue(Pageable paginacao);
-    Optional<Jogo> findBySlugAndAtivoTrue(String slug);
+    @Query("select j from Jogo j where lower(j.slug) = lower(:slug) and j.ativo = true")
+    Optional<Jogo> findBySlugAndAtivoTrue(@Param("slug") String slug);
     Page<Jogo> findAllByConsoleIdAndAtivoTrue(Long consoleId, Pageable paginacao);
 
     @Query(value = "SELECT j FROM Jogo j LEFT JOIN FETCH j.console WHERE j.ativo = true",

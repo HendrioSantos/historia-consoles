@@ -17,8 +17,8 @@ public record GeracaoAtualizar(
         GeracaoEmpresaDominante geracaoEmpresaDominante,
         @Valid
         Periodo periodo,
-        boolean atual,
-        boolean ativo
+        Boolean atual,
+        Boolean ativo
 ) {
     public GeracaoAtualizar(Geracao geracao) {
         this(

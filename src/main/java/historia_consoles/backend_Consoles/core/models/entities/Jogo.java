@@ -1,52 +1,56 @@
 package historia_consoles.backend_Consoles.core.models.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import historia_consoles.backend_Consoles.core.dto.jogo.JogoAtualizar;
 import historia_consoles.backend_Consoles.core.models.EntidadeAuditavel;
-import historia_consoles.backend_Consoles.core.models.enums.JogoGenero;
-import historia_consoles.backend_Consoles.core.models.enums.JogoMidiaOriginal;
-import historia_consoles.backend_Consoles.core.models.enums.JogoStatus;
-import historia_consoles.backend_Consoles.core.models.enums.JogoModo;
+import historia_consoles.backend_Consoles.core.models.enums.*;
 import historia_consoles.backend_Consoles.filtradores.FiltradorSlug;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.envers.AuditTable;
 import org.hibernate.envers.Audited;
 
-import java.util.Objects;
-
 @Entity
-@Table(name = "jogos")
+@Table(
+        name = "jogos",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_jogo_nome_ano_lancamento",
+                        columnNames = {"nome", "ano_lancamento"}
+                )
+        })
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-@Audited @AuditTable(value = "jogo_aud")
+@Audited
+@AuditTable(value = "jogo_aud")
 public class Jogo extends EntidadeAuditavel {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
-    @Size(min = 1, message = "Nome é obrigatório")
     private String nome;
+
     @Column(nullable = false)
-    @Size(min = 1, message = "Desenvolvedora é obrigatório")
     private String desenvolvedora;
+
     @Column(nullable = false)
-    @Size(min = 1, message = "Publicadora é obrigatório")
     private String publicadora;
-    @Column(nullable = false, name = "tamanho_arquivo")
-    @Size(min = 1, message = "Este é o tamanho de jogo, tipo 64KB, é obrigatório")
-    private String tamanhoArquivo;
+
+    @Column(name = "tamanho_arquivo_bytes", nullable = true)
+    private Long tamanhoArquivoBytes;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, name = "modo_jogo", columnDefinition = "TEXT")
     private JogoModo jogoModo;
+
     @Column(columnDefinition = "TEXT")
     private String imagemUrl;
 
@@ -60,7 +64,7 @@ public class Jogo extends EntidadeAuditavel {
     private String slug;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "console_id")
+    @JoinColumn(name = "console_id", nullable = false)
     private Console console;
 
     @Enumerated(EnumType.STRING)
@@ -69,6 +73,7 @@ public class Jogo extends EntidadeAuditavel {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, name = "jogo_status")
+    @Builder.Default
     private JogoStatus jogoStatus = JogoStatus.ENTRADA_SISTEMA;
 
     @Enumerated(EnumType.STRING)
@@ -80,6 +85,16 @@ public class Jogo extends EntidadeAuditavel {
     @Max(value = 100, message = "Nota do jogo é obrigatória")
     private Integer notaCritica;
 
+    @Column(nullable = false, name = "ano_lancamento")
+    private Integer anoLancamento;
+
+    @Column(name = "notas_tecnicas", nullable = true, columnDefinition = "TEXT")
+    private String notasTecnicas;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_armazenamento", nullable = true, length = 30)
+    private TipoArmazenamento tipoArmazenamento;
+
     @Builder.Default
     @Column(nullable = false)
     private boolean ativo = true;
@@ -88,61 +103,161 @@ public class Jogo extends EntidadeAuditavel {
     @Column(nullable = false)
     private boolean retrocompatibilidade = false;
 
+//    public void atualizarJogo(JogoAtualizar dto) {
+//        if (dto.nome() != null && !dto.nome().isBlank()) {
+//            this.nome = dto.nome();
+//            this.slug = FiltradorSlug.gerarSlug(dto.nome() + "-" + dto.anoLancamento());
+//        }
+//
+//        if (dto.desenvolvedora() != null && !dto.desenvolvedora().isBlank()) {
+//            this.desenvolvedora = dto.desenvolvedora();
+//        }
+//        if (dto.publicadora() != null && !dto.publicadora().isBlank()) {
+//            this.publicadora = dto.publicadora();
+//        }
+//        if (dto.tamanhoArquivoBytes() != null) {
+//            this.tamanhoArquivoBytes = dto.tamanhoArquivoBytes();
+//        }
+//        if (dto.urlVideo() != null && !dto.urlVideo().isBlank()) {
+//            this.urlVideo = dto.urlVideo();
+//        }
+//        if (dto.diretorCriador() != null && !dto.diretorCriador().isBlank()) {
+//            this.diretorCriador = dto.diretorCriador();
+//        }
+//
+//        if (dto.imagemUrl() != null && !dto.imagemUrl().isBlank()) {
+//            this.imagemUrl = dto.imagemUrl();
+//        }
+//
+//        if (dto.jogoModo() != null) {
+//            this.jogoModo = dto.jogoModo();
+//        }
+//        if (dto.jogoGenero() != null) {
+//            this.jogoGenero = dto.jogoGenero();
+//        }
+//        if (dto.jogoStatus() != null) {
+//            this.jogoStatus = dto.jogoStatus();
+//        }
+//        if (dto.midiaOriginal() != null) {
+//            this.midiaOriginal = dto.midiaOriginal();
+//        }
+//        if (dto.notaCritica() != null) {
+//            this.notaCritica = dto.notaCritica();
+//        }
+//
+//        if (dto.ativo() != null) this.ativo = dto.ativo();
+//        if (dto.retrocompatibilidade() != null) this.retrocompatibilidade = dto.retrocompatibilidade();
+//        if (dto.anoLancamento() != null) this.anoLancamento = dto.anoLancamento();
+//    }
+
     public void atualizarJogo(JogoAtualizar dto) {
+
+        String novoNome = dto.nome() != null && !dto.nome().isBlank()
+                ? dto.nome()
+                : this.nome;
+
+        Integer novoAno = dto.anoLancamento() != null
+                ? dto.anoLancamento()
+                : this.anoLancamento;
+
         if (dto.nome() != null && !dto.nome().isBlank()) {
-            this.nome = dto.nome();
-            this.slug = FiltradorSlug.gerarSlug(dto.nome());
+            this.nome = novoNome;
+        }
+
+        if (dto.anoLancamento() != null) {
+            this.anoLancamento = novoAno;
+        }
+
+        if (dto.nome() != null || dto.anoLancamento() != null) {
+            this.slug = FiltradorSlug.gerarSlug(novoNome + "-" + novoAno);
         }
 
         if (dto.desenvolvedora() != null && !dto.desenvolvedora().isBlank()) {
             this.desenvolvedora = dto.desenvolvedora();
         }
+
         if (dto.publicadora() != null && !dto.publicadora().isBlank()) {
             this.publicadora = dto.publicadora();
         }
-        if (dto.tamanhoArquivo() != null && !dto.tamanhoArquivo().isBlank()) {
-            this.tamanhoArquivo = dto.tamanhoArquivo();
+
+        if (dto.tamanhoArquivoBytes() != null) {
+            this.tamanhoArquivoBytes = dto.tamanhoArquivoBytes();
         }
+
+        if (dto.notasTecnicas() != null) {
+            this.notasTecnicas = dto.notasTecnicas();
+        }
+
+        if (dto.tipoArmazenamento() != null) {
+            this.tipoArmazenamento = dto.tipoArmazenamento();
+        }
+
         if (dto.urlVideo() != null && !dto.urlVideo().isBlank()) {
             this.urlVideo = dto.urlVideo();
         }
+
         if (dto.diretorCriador() != null && !dto.diretorCriador().isBlank()) {
             this.diretorCriador = dto.diretorCriador();
         }
 
-        if (dto.imagemUrl() != null && !dto.imagemUrl().isBlank()){
+        if (dto.imagemUrl() != null && !dto.imagemUrl().isBlank()) {
             this.imagemUrl = dto.imagemUrl();
         }
 
         if (dto.jogoModo() != null) {
             this.jogoModo = dto.jogoModo();
         }
+
         if (dto.jogoGenero() != null) {
             this.jogoGenero = dto.jogoGenero();
         }
+
         if (dto.jogoStatus() != null) {
             this.jogoStatus = dto.jogoStatus();
         }
+
         if (dto.midiaOriginal() != null) {
             this.midiaOriginal = dto.midiaOriginal();
         }
+
         if (dto.notaCritica() != null) {
             this.notaCritica = dto.notaCritica();
         }
 
-        this.ativo = dto.ativo();
-        this.retrocompatibilidade = dto.retrocompatibilidade();
+        if (dto.ativo() != null) {
+            this.ativo = dto.ativo();
+        }
+
+        if (dto.retrocompatibilidade() != null) {
+            this.retrocompatibilidade = dto.retrocompatibilidade();
+        }
+    }
+
+    public void limparTamanhoArquivoBytes() {
+        this.tamanhoArquivoBytes = null;
+    }
+
+    public void alterarConsole(Console console) {
+        this.console = console;
+    }
+
+    public void alterarAtivo(boolean ativo) {
+
+        this.ativo = ativo;
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (!(object instanceof Jogo jogo)) return false;
-        return Objects.equals(getId(), jogo.getId());
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+
+        if (!(obj instanceof Jogo outro)) return false;
+
+        return id != null && id.equals(outro.getId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(getId());
+        return getClass().hashCode();
     }
 
     @Override
@@ -152,8 +267,8 @@ public class Jogo extends EntidadeAuditavel {
                 ", nome='" + nome + '\'' +
                 ", desenvolvedora='" + desenvolvedora + '\'' +
                 ", publicadora='" + publicadora + '\'' +
+                ", anoLancamento=" + anoLancamento +
                 ", ativo=" + ativo +
                 '}';
     }
 }
-

@@ -19,7 +19,9 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
+import historia_consoles.backendConsoles.PostgresIntegrationTest;
 
 import java.time.LocalDate;
 
@@ -30,7 +32,7 @@ import static org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTest
 @ContextConfiguration(classes = BackendConsolesApplication.class)
 @AutoConfigureTestDatabase(replace = NONE)
 @DisplayName("Testando a classe Jogo")
-class JogoRepositoryTest {
+class JogoRepositoryTest extends PostgresIntegrationTest {
 
     @Autowired
     private JogoRepository repository;
@@ -40,6 +42,53 @@ class JogoRepositoryTest {
 
     @Autowired
     private GeracaoRepository geracaoRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Test
+    @DisplayName("Mantendo as colunas e constraints do jogo alinhadas ao modelo")
+    void deveManterEstruturaDoJogoAlinhadaAoModelo() {
+        assertEquals("bigint", tipoColuna("tamanho_arquivo_bytes"));
+        assertEquals("YES", nulabilidadeColuna("tamanho_arquivo_bytes"));
+        assertEquals("integer", tipoColuna("ano_lancamento"));
+        assertEquals("NO", nulabilidadeColuna("ano_lancamento"));
+        assertEquals("YES", nulabilidadeColuna("notas_tecnicas"));
+        assertEquals("character varying", tipoColuna("tipo_armazenamento"));
+        assertEquals("YES", nulabilidadeColuna("tipo_armazenamento"));
+        assertEquals("NO", nulabilidadeColuna("console_id"));
+
+        var constraintTipo = jdbcTemplate.queryForObject(
+                "select pg_get_constraintdef(oid) from pg_constraint " +
+                        "where conrelid = 'jogos'::regclass and conname = 'chk_tipo_armazenamento'",
+                String.class);
+        for (var tipo : TipoArmazenamento.values()) {
+            assertTrue(constraintTipo.contains(tipo.name()), "Constraint ausente para " + tipo.name());
+        }
+
+        var constraintTamanho = jdbcTemplate.queryForObject(
+                "select pg_get_constraintdef(oid) from pg_constraint " +
+                        "where conrelid = 'jogos'::regclass and conname = 'chk_tamanho_analogico'",
+                String.class);
+        assertTrue(constraintTamanho.contains("CIRCUITO_ANALOGICO"));
+        assertTrue(constraintTamanho.contains("tamanho_arquivo_bytes"));
+    }
+
+    private String tipoColuna(String coluna) {
+        return jdbcTemplate.queryForObject(
+                "select data_type from information_schema.columns " +
+                        "where table_schema = current_schema() and table_name = 'jogos' and column_name = ?",
+                String.class,
+                coluna);
+    }
+
+    private String nulabilidadeColuna(String coluna) {
+        return jdbcTemplate.queryForObject(
+                "select is_nullable from information_schema.columns " +
+                        "where table_schema = current_schema() and table_name = 'jogos' and column_name = ?",
+                String.class,
+                coluna);
+    }
 
     @Test
     @DisplayName("Criando um jogo normal com sucesso")
@@ -88,7 +137,10 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.MULTIPLAYER)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
+                .notasTecnicas("Versão original")
+                .tipoArmazenamento(TipoArmazenamento.CARTUCHO_ROM)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -99,6 +151,10 @@ class JogoRepositoryTest {
         assertTrue(jogobd.isPresent());
         assertEquals(jogoSalvo, jogobd.get(), "seila");
         assertEquals("Chrono Trigger", jogobd.get().getNome());
+        assertEquals(4096L, jogobd.get().getTamanhoArquivoBytes());
+        assertEquals(1995, jogobd.get().getAnoLancamento());
+        assertEquals("Versão original", jogobd.get().getNotasTecnicas());
+        assertEquals(TipoArmazenamento.CARTUCHO_ROM, jogobd.get().getTipoArmazenamento());
     }
 
     @Test
@@ -148,7 +204,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.MULTIPLAYER)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -167,7 +224,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -186,7 +244,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -254,7 +313,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -273,7 +333,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -292,7 +353,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -360,7 +422,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -379,7 +442,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -398,7 +462,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -466,7 +531,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(true)
                 .ativo(true)
                 .build();
@@ -485,7 +551,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(false)
                 .ativo(true)
                 .build();
@@ -550,7 +617,8 @@ class JogoRepositoryTest {
                 .jogoModo(JogoModo.SOLO)
                 .diretorCriador("Hironobu Sakaguchi")
                 .midiaOriginal(JogoMidiaOriginal.CARTUCHO)
-                .tamanhoArquivo("4MB")
+                .tamanhoArquivoBytes(4096L)
+                .anoLancamento(1995)
                 .retrocompatibilidade(true)
                 .ativo(true)
                 .build();

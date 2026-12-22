@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ContextConfiguration;
+import historia_consoles.backendConsoles.PostgresIntegrationTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace.NONE;
@@ -18,7 +19,7 @@ import static org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTest
 @AutoConfigureTestDatabase(replace = NONE)
 @ContextConfiguration(classes = BackendConsolesApplication.class)
 @DisplayName("Testando o usuario repository")
-class UsuarioRepositoryTest {
+class UsuarioRepositoryTest extends PostgresIntegrationTest {
 
     @Autowired
     private UsuarioRepository repository;

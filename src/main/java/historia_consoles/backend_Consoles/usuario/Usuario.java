@@ -2,6 +2,7 @@ package historia_consoles.backend_Consoles.usuario;
 
 import historia_consoles.backend_Consoles.usuario.dto.AtualizarUsuario;
 import jakarta.persistence.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,10 +14,8 @@ import java.util.List;
 @Entity
 @Table(name = "usuarios")
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(of = "id")
 @Builder
 public class Usuario implements UserDetails {
 
@@ -84,18 +83,22 @@ public class Usuario implements UserDetails {
         ativo = false;
     }
 
-    public void atualizarInformacoes(AtualizarUsuario dados) {
+    public void ativar() {
+        this.ativo = true;
+    }
+
+    public void atualizarInformacoes(AtualizarUsuario dados, PasswordEncoder encoder) {
         if (dados.login() != null){
             this.login = dados.login();
         }
-        if (dados.senha() != null){
-            this.senha = dados.senha();
+        if (dados.senha() != null && !dados.senha().isBlank()){
+            this.senha = encoder.encode(dados.senha());
         }
         if (dados.role() != null){
             this.role = dados.role();
         }
-        if (!dados.ativo()){
-            this.ativo = !dados.ativo();
+        if (dados.ativo() != null) {
+            this.ativo = dados.ativo();
         }
     }
 }

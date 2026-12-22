@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "3c6feef4-e747-432c-9226-4ea8b126f9b8",
     "name": "HistoriaConsoles API Tests",
-    "description": "Coleção de testes para autenticação e roles da API HistoriaConsoles (Spring Boot + JWT)",
+    "description": "Coleção de requisições para autenticação e operações da API HistoriaConsoles (Spring Boot + JWT). O cadastro público cria somente LEITOR; configure admin_login e admin_password para usar as rotas de escrita.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "31399739"
   },
@@ -11,7 +11,7 @@
       "name": "registrar usuarios",
       "item": [
         {
-          "name": "Registrar CARGO_GERACAO (ADMIN)",
+          "name": "Registrar usuário LEITOR",
           "request": {
             "method": "POST",
             "header": [
@@ -22,7 +22,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"login\": \"user_geracao\",\n    \"senha\": \"12345\",\n    \"role\": \"CARGO_GERACAO\"\n}"
+              "raw": "{\n    \"login\": \"user_leitor\",\n    \"senha\": \"senha-local-segura\"\n}"
             },
             "url": {
               "raw": "http://localhost:8080/autenticacao/registro",
@@ -40,7 +40,7 @@
           "response": []
         },
         {
-          "name": "Registrar CARGO_CONSOLE (ADMIN)",
+          "name": "Registrar outro usuário LEITOR",
           "request": {
             "method": "POST",
             "header": [
@@ -51,7 +51,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"login\": \"user_console\",\n    \"senha\": \"12345\",\n    \"role\": \"CARGO_CONSOLE\"\n}"
+              "raw": "{\n    \"login\": \"user_leitor_2\",\n    \"senha\": \"senha-local-segura\"\n}"
             },
             "url": {
               "raw": "http://localhost:8080/autenticacao/registro",
@@ -69,7 +69,7 @@
           "response": []
         },
         {
-          "name": "Registrar CARGO_JOGO (ADMIN)",
+          "name": "Registrar usuário de leitura",
           "request": {
             "method": "POST",
             "header": [
@@ -80,7 +80,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"login\": \"user_jogo\",\n    \"senha\": \"12345\",\n    \"role\": \"CARGO_JOGO\"\n}",
+              "raw": "{\n    \"login\": \"user_leitor_3\",\n    \"senha\": \"senha-local-segura\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -103,7 +103,7 @@
           "response": []
         },
         {
-          "name": "Registrar LEITOR (CARGO_GERACAO)",
+          "name": "Registrar usuário para leitura",
           "request": {
             "method": "POST",
             "header": [
@@ -114,7 +114,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"login\": \"user_invalido\",\n    \"senha\": \"12345\",\n    \"role\": \"LEITOR\"\n}"
+              "raw": "{\n    \"login\": \"user_leitor_4\",\n    \"senha\": \"senha-local-segura\"\n}"
             },
             "url": {
               "raw": "http://localhost:8080/autenticacao/registro",
@@ -132,13 +132,13 @@
           "response": []
         },
         {
-          "name": "Registrar ADMIN",
+          "name": "Registrar usuário de demonstração",
           "request": {
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"login\": \"adm\",\r\n  \"senha\": \"adm\",\r\n  \"role\": \"ADMIN\"\r\n}\r\n",
+              "raw": "{\r\n  \"login\": \"user_demo\",\r\n  \"senha\": \"senha-local-segura\"\r\n}\r\n",
               "options": {
                 "raw": {
                   "language": "json"
@@ -424,7 +424,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "http://localhost:8080/console/slug/table-tennis",
+                  "raw": "http://localhost:8080/jogo/slug/table-tennis",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -750,7 +750,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n    \"login\": \"adm\",\n    \"senha\": \"adm\"\n}"
+          "raw": "{\n    \"login\": \"{{admin_login}}\",\n    \"senha\": \"{{admin_password}}\"\n}"
         },
         "url": {
           "raw": "http://localhost:8080/autenticacao/login",
@@ -805,6 +805,14 @@
   "variable": [
     {
       "key": "jwt_token",
+      "value": ""
+    },
+    {
+      "key": "admin_login",
+      "value": ""
+    },
+    {
+      "key": "admin_password",
       "value": ""
     }
   ]

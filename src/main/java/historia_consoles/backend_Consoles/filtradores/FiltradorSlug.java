@@ -24,7 +24,7 @@ public class FiltradorSlug {
                 .trim()
                 .replaceAll("\\s+", "-");
         log.debug("Slug gerado com sucesso: '{}'", slug);
-        return nome;
+        return slug;
     }
 
 }

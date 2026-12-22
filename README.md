@@ -7,7 +7,7 @@ Uma API REST desenvolvida em Spring Boot para gerenciar jogos, consoles e geraç
 * **Spring Security** & **JWT (Auth0)** para autenticação e autorização
 * **PostgreSQL** (Banco de dados relacional)
 * **Flyway** (Migrações e controle de versão do banco)
-* **Hibernate Envers** (Auditoria completa de tabelas com sufixo `_aud`, no singular)
+* **Hibernate Envers** (Auditoria de gerações, consoles e jogos com tabelas `_aud`)
 * **Micrometer, Prometheus & Actuator** (Observabilidade com rastreamento de logs via MDC, TraceId e SpanId)
 * **Springdoc OpenAPI (Swagger)** (Documentação interativa das rotas)
 * **Docker & Docker Compose** (Containerização do ambiente)
@@ -40,12 +40,10 @@ Envie uma requisição **POST** para `/autenticacao/registro`:
 ```json
 {
     "login": "crie-um-usuario",
-    "senha": "sua-senha-segura",
-    "role": "ADMIN",
-    "ativo": true
+    "senha": "sua-senha-segura"
 }
 ```
-> *Nota: Os valores válidos para o campo `role` são: `ADMIN`, `CARGO_GERACAO`, `CARGO_CONSOLE`, `CARGO_JOGO` ou `LEITOR`.*
+> O cadastro público sempre cria o usuário ativo com a role `LEITOR`. Usuários administrativos devem ser provisionados por uma operação protegida ou diretamente no banco, nunca pelo cadastro público.
 
 #### 2. Efetuar Login (Obter Token JWT)
 Envie uma requisição **POST** para `/autenticacao/login` utilizando as credenciais cadastradas:
@@ -103,22 +101,32 @@ A coleção possui um script automatizado. Siga a ordem abaixo para testar as pe
    cp .env.example .env
    ```
 
-3. **Suba o banco de dados com Docker:**
+3. **Suba a aplicação e o banco com Docker Compose:**
    ```bash
-   docker-compose up -d
+   docker compose up -d --build
    ```
 
-4. **Execute a aplicação:**
+   O Compose executa a API e o PostgreSQL juntos e ativa o perfil `dev`. Para executar a API diretamente na máquina:
    ```bash
    mvn spring-boot:run
    ```
+   Nesse caso, use `SPRING_PROFILES_ACTIVE=dev`; o PostgreSQL deve estar acessível em `localhost:5432` e as variáveis do ambiente devem estar exportadas no terminal. O arquivo `.env` não é carregado automaticamente pelo Maven.
 
 ## Testes Automatizados
-O projeto possui cobertura completa de testes (Camada de segurança, rotas, usuários e regras de negócio). Para rodar os testes, utilize:
+O projeto possui testes unitários, testes de camada web e testes de persistência com PostgreSQL via Testcontainers. O Docker precisa estar em execução para a suíte completa:
 ```bash
 mvn test
 ```
+Os testes de persistência executam as migrations Flyway em um banco descartável e não dependem de um PostgreSQL instalado na máquina.
 
 ## 📊 Observabilidade e Documentação
 * **OpenAPI / Swagger UI:** Disponível em `http://localhost:8080/swagger-ui/index.html` (acesse com a aplicação rodando).
-* **Métricas Prometheus:** Disponíveis no endpoint do Actuator exposto para coleta de dados.
+* **Métricas Prometheus:** Disponíveis em `http://localhost:8080/actuator/prometheus`.
+* **Health check:** Disponível em `http://localhost:8080/actuator/health`.
+* Os campos `criadoPor`, `modificadoPor`, `dataCriacao` e `dataUltimaModificacao` são preenchidos pelo Spring Data Auditing. O Envers registra revisões e o usuário responsável em `revinfo.usuario`.
+
+## Provisionamento do primeiro administrador
+O registro público cria somente usuários `LEITOR`. Para provisionar o primeiro administrador em um ambiente novo, preencha `BOOTSTRAP_ADMIN_LOGIN` e `BOOTSTRAP_ADMIN_PASSWORD` no `.env` e inicie a aplicação. O administrador será criado somente se o login ainda não existir; depois, remova as variáveis do ambiente.
+
+## Integração contínua
+O workflow do GitHub Actions executa `mvn verify`, incluindo os testes PostgreSQL com Testcontainers, gera o relatório JaCoCo e valida a construção da imagem Docker. O Docker precisa estar disponível para executar a suíte de integração localmente.

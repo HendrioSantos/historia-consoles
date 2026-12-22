@@ -5,6 +5,7 @@ import historia_consoles.backend_Consoles.infra.globalhandler.dto.DadosErroSimpl
 import historia_consoles.backend_Consoles.infra.globalhandler.dto.DadosErroValidacao;
 import historia_consoles.backend_Consoles.infra.globalhandler.dto.DadosErroSimplesCaminho;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -37,10 +38,27 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ex.getStatus()).body(new DadosErroSimples(ex.getMessage(), LocalDateTime.now()));
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<DadosErroSimples> tratarArgumentoInvalido(IllegalArgumentException ex) {
+        log.warn("O argumento inválido é {}", ex.getMessage());
+        return ResponseEntity.badRequest().body(new DadosErroSimples("Por algum motivo, teve um argumento inválido", LocalDateTime.now()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<List<DadosErroValidacao>> tratarErroValidacao(MethodArgumentNotValidException ex) {
         var erros = ex.getFieldErrors().stream().map(DadosErroValidacao::new).toList();
         log.debug("Falha de validação de campos de entrada. Quantidade de erros: {}", erros.size());
+        return ResponseEntity.badRequest().body(erros);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<List<DadosErroValidacao>> tratarViolacaoDeParametro(ConstraintViolationException ex) {
+        var erros = ex.getConstraintViolations().stream()
+                .map(violacao -> new DadosErroValidacao(
+                        violacao.getPropertyPath().toString(),
+                        violacao.getMessage()))
+                .toList();
+        log.debug("Falha de validação de parâmetros da requisição. Quantidade de erros: {}", erros.size());
         return ResponseEntity.badRequest().body(erros);
     }
 

@@ -11,6 +11,7 @@ import historia_consoles.backend_Consoles.core.models.entities.Periodo;
 import historia_consoles.backend_Consoles.core.models.entities.Console;
 import historia_consoles.backend_Consoles.core.models.entities.Geracao;
 import historia_consoles.backend_Consoles.core.service.ConsoleService;
+import historia_consoles.backend_Consoles.infra.security.SecurityFilter;
 import historia_consoles.backend_Consoles.testconfig.TestConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,9 @@ class ConsoleControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockBean
+    private SecurityFilter securityFilter;
 
     @Test
     @DisplayName("Deve retornar status 200 ao listar consoles paginados")
@@ -119,7 +123,7 @@ class ConsoleControllerTest {
     void deveAtualizarConsoleComSucesso() throws Exception {
         var dtoAtualizar = new ConsoleAtualizar("Nome Modificado", "fab", "pub", "50M",
                 "http://imagem.com", Hardware.builder().build(), new Periodo(LocalDate.now(), LocalDate.now()), true,
-                true, List.of(1L), 1L);
+                true, true, List.of(1L), 1L);
         var consoleAtualizado = Console.builder().id(1L).nome("Nome Modificado").build();
 
         when(service.atualizar(eq(1L), any(ConsoleAtualizar.class))).thenReturn(consoleAtualizado);

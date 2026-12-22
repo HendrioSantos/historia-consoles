@@ -1,6 +1,7 @@
 package historia_consoles.backendConsoles.usuario;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import historia_consoles.backend_Consoles.infra.security.SecurityFilter;
 import historia_consoles.backend_Consoles.infra.security.TokenService;
 import historia_consoles.backend_Consoles.testconfig.TestConfig;
 import historia_consoles.backend_Consoles.usuario.*;
@@ -46,6 +47,9 @@ class AutenticacaoControllerTest {
 
     @MockBean
     private TokenService tokenService;
+
+    @MockBean
+    private SecurityFilter securityFilter;
 
     @Test
     @DisplayName("Deve retornar status 200 ao efetuar login com credenciais corretas")

@@ -63,12 +63,13 @@ class UsuarioServiceTest {
         var usuario = Usuario.builder().id(1L).login("admin").senha("velha_senha").role(Role.LEITOR).ativo(true).build();
 
         when(usuarioRepository.findByLogin("admin")).thenReturn(usuario);
+        when(encoder.encode("nova_senha")).thenReturn("senha_nova_criptografada");
         when(usuarioRepository.save(any(Usuario.class))).thenReturn(usuario);
 
         var resultado = service.atualizarInformacoes(dto);
 
         assertNotNull(resultado);
-        assertEquals("nova_senha", resultado.getPassword());
+        assertEquals("senha_nova_criptografada", resultado.getPassword());
         assertEquals(Role.ADMIN, resultado.getRole());
     }
 

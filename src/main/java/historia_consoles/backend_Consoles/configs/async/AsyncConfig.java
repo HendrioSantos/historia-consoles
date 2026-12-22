@@ -19,7 +19,6 @@ public class AsyncConfig {
         executor.setQueueCapacity(25);
         executor.setThreadNamePrefix("AsyncThread-");
 
-        // A MÁGICA: Passa o mapa de contexto (MDC) da thread mãe para a thread filha
         executor.setTaskDecorator(runnable -> {
             var contextMap = MDC.getCopyOfContextMap();
             return () -> {

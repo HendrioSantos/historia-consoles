@@ -3,12 +3,14 @@ package historia_consoles.backend_Consoles.configs.filtromdc;
 import jakarta.servlet.*;
 import org.slf4j.MDC;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.core.Ordered;
 
 import java.io.IOException;
-import java.util.logging.LogRecord;
 
 @Component
+@Order(Ordered.LOWEST_PRECEDENCE)
 public class FiltroUsuarioMdc implements Filter {
 
     private static final String MDC_USER_KEY = "usuario";
@@ -26,7 +28,6 @@ public class FiltroUsuarioMdc implements Filter {
             }
             filterChain.doFilter(servletRequest, servletResponse);
         } finally {
-            // sempre limpar o mdc para não levar dados em outros lugares
             MDC.remove(MDC_USER_KEY);
         }
     }

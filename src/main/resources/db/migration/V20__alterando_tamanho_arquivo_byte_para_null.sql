@@ -1,0 +1,1 @@
+ALTER TABLE jogos ALTER COLUMN tamanho_arquivo_bytes DROP NOT NULL;

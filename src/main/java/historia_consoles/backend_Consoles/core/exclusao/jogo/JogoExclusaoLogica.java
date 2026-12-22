@@ -11,7 +11,7 @@ public class JogoExclusaoLogica implements JogoMetodoExclusao {
     public void JogoExcluir(Long id, JogoRepository repository) {
         var jogo = repository.findByIdAndAtivoTrue(id)
                 .orElseThrow(() -> new InvalidoException("Não encontrei o jogo"));
-        jogo.setAtivo(false);
+        jogo.alterarAtivo(false);
         repository.save(jogo);
     }
 

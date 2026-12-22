@@ -6,6 +6,7 @@ import historia_consoles.backend_Consoles.core.models.entities.Geracao;
 import historia_consoles.backend_Consoles.core.models.enums.GeracaoCronologia;
 import historia_consoles.backend_Consoles.core.models.enums.GeracaoEmpresaDominante;
 import historia_consoles.backend_Consoles.filtradores.FiltradorSlug;
+import historia_consoles.backendConsoles.PostgresIntegrationTest;
 import historia_consoles.backend_Consoles.core.repository.GeracaoRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ import static org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTest
 @ContextConfiguration(classes = BackendConsolesApplication.class)
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 @DisplayName("Teste de geração")
-class GeracaoRepositoryTest {
+class GeracaoRepositoryTest extends PostgresIntegrationTest {
 
     @Autowired
     private GeracaoRepository repository;

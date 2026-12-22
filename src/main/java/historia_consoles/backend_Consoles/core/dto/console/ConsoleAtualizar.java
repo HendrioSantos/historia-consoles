@@ -20,9 +20,9 @@ public record ConsoleAtualizar(
         Hardware hardware,
         @Valid
         Periodo periodo,
-        boolean descontinuado,
-        boolean retrocompatibilidade,
-        boolean ativo,
+        Boolean descontinuado,
+        Boolean retrocompatibilidade,
+        Boolean ativo,
         List<Long> jogosId,
         Long geracaoId
 ) {
@@ -38,7 +38,7 @@ public record ConsoleAtualizar(
                 console.isDescontinuado(),
                 console.isRetrocompatibilidade(),
                 console.isAtivo(),
-                console.getJogos().stream().map(Jogo::getId).toList(),
+                console.getJogos() == null ? List.of() : console.getJogos().stream().map(Jogo::getId).toList(),
                 console.getGeracao().getId()
         );
     }

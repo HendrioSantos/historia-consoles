@@ -61,14 +61,9 @@ class GeracaoServiceTest {
     void deveCriarGeracaoComSucesso(){
         var dto = new GeracaoCriar("1ª Geração", "Fato histórico marcante sobre os consoles pioneiros.", 1,
                 GeracaoCronologia.PIONEIROS_OU_VINTAGE, GeracaoEmpresaDominante.ATARI_DOMINANTE, new Periodo(LocalDate.now(), LocalDate.now()));
-        var geracaoSalva = Geracao.builder()
-                .id(1L)
-                .nome("nome")
-                .numeroGeracao(1)
-                .geracaoCronologia(GeracaoCronologia.PIONEIROS_OU_VINTAGE)
-                .atual(false)
-                .slug("nome")
-                .build();
+
+        var geracaoSalva = Geracao.builder().id(1L).nome("nome").numeroGeracao(1).geracaoCronologia(GeracaoCronologia.PIONEIROS_OU_VINTAGE)
+                .atual(true).slug("nome").build();
 
         when(repository.save(any(Geracao.class))).thenReturn(geracaoSalva);
 
@@ -78,7 +73,7 @@ class GeracaoServiceTest {
         assertEquals(1L, resultado.getId());
         assertEquals("nome", resultado.getNome());
 
-        verify(repository, never()).findByAtualTrue();
+        verify(repository, never()).findByIdAndAtivoTrue(resultado.getId());
     }
 
     @Test
@@ -115,27 +110,21 @@ class GeracaoServiceTest {
     }
 
     @Test
-    @DisplayName("Deve desativar geração atual antiga quando cadastrar uma nova geração atual")
-    void deveDesativarGeracaoAntigaQuandoNovaForAtual(){
+    @DisplayName("Não deve alterar a geração atual ao cadastrar uma geração não atual")
+    void naoDeveAlterarGeracaoAtualAoCadastrarGeracaoNaoAtual(){
         var dto = new GeracaoCriar("1ª Geração", "Fato histórico marcante sobre os consoles pioneiros.", 1,
                 GeracaoCronologia.PIONEIROS_OU_VINTAGE, GeracaoEmpresaDominante.ATARI_DOMINANTE, new Periodo(LocalDate.now(), LocalDate.now()));
 
-        var geracaoAntiga = Geracao.builder().id(1L).nome("nome").numeroGeracao(1)
+        var geracaoSalva = Geracao.builder().id(1L).nome("nome").numeroGeracao(1)
                 .geracaoCronologia(GeracaoCronologia.PIONEIROS_OU_VINTAGE).atual(false).slug("nome").build();
 
-        var geracaoAtual = Geracao.builder().id(1L).nome("nome").numeroGeracao(1)
-                .geracaoCronologia(GeracaoCronologia.PIONEIROS_OU_VINTAGE).atual(true).slug("nome").build();
-
-        when(repository.findByAtualTrue()).thenReturn(Optional.of(geracaoAntiga));
-        when(repository.save(any(Geracao.class))).thenReturn(geracaoAtual);
+        when(repository.save(any(Geracao.class))).thenReturn(geracaoSalva);
 
         var resultado = service.criarGeracao(dto);
 
         assertNotNull(resultado);
-        assertTrue(resultado.isAtual());
-        assertFalse(geracaoAntiga.isAtual());
-
-        verify(repository).save(geracaoAntiga);
+        assertFalse(resultado.isAtual());
+        verify(repository, never()).findByAtualTrue();
     }
 
     @Test
@@ -222,17 +211,6 @@ class GeracaoServiceTest {
         // tanto o logico quanto o logico2 deram certo
 
         assertThrows(InvalidoException.class, () -> service.deletarGeracao(id, logico2));
-    }
-
-    @Test
-    @DisplayName("Lança NullPointerException apagando a estratégia de exclusão mockada lá de cima")
-    void deveLancarNullPointerExceptionQuandoEstrategiaNaoForEncontrada(){
-        var id = 1L;
-        var logico = true;
-        var logico2 = false;
-        // se apagar o mock do geracaoexcluir esse teste passa
-
-        assertThrows(NullPointerException.class, () -> service.deletarGeracao(id, logico2));
     }
 
 }

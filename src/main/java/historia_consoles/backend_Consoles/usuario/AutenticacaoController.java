@@ -21,7 +21,7 @@ public class AutenticacaoController {
     private final AutenticacaoService service;
 
     @PostMapping("/login")
-    public ResponseEntity<DadosLoginResposta> efetuarLogin(@RequestBody DadosAutenticacao dados){
+    public ResponseEntity<DadosLoginResposta> efetuarLogin(@RequestBody @Valid DadosAutenticacao dados){
         var resposta = service.autenticar(dados);
         return ResponseEntity.ok(resposta);
     }

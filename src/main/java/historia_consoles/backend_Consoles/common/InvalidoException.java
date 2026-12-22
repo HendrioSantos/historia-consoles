@@ -10,7 +10,7 @@ public class InvalidoException extends RuntimeException {
 
     public InvalidoException(String message, HttpStatus status) {
         super(message);
-        this.status = HttpStatus.BAD_REQUEST;
+        this.status = status;
     }
 
     public InvalidoException(String message) {
@@ -19,7 +19,7 @@ public class InvalidoException extends RuntimeException {
     }
 
     public InvalidoException(HttpStatus status) {
-        super();
+        super(status.getReasonPhrase());
         this.status = status;
     }
 }

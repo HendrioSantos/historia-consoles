@@ -98,6 +98,24 @@ class ConsoleServiceTest {
         assertEquals("console", resultado.getNome());
     }
 
+    @Test
+    @DisplayName("Deve salvar console sem imagem")
+    void deveSalvarConsoleSemImagem() {
+        var dto = new ConsoleCriar("console", "fabricante", "publi", null,
+                "100 milhões", 1L, Hardware.builder().cpu("cpu").build(),
+                new Periodo(LocalDate.now(), LocalDate.now()), List.of());
+        var geracao = Geracao.builder().id(1L).ativo(true).build();
+        var console = Console.builder().id(1L).nome("console").ativo(true).build();
+
+        when(geracaoRepository.findById(1L)).thenReturn(Optional.of(geracao));
+        when(repository.save(any(Console.class))).thenReturn(console);
+
+        var resultado = service.criar(dto);
+
+        assertNotNull(resultado);
+        verify(url, never()).validarImagemUrl(any());
+    }
+
 
     @Test
     @DisplayName("Deve encontrar o console ativo pelo id")
@@ -174,7 +192,7 @@ class ConsoleServiceTest {
 
         var dto = new ConsoleAtualizar("Novo", "fab", "pub", "50 milhões", "http://imagem.com",
                 Hardware.builder().cpu("cpu").build(),
-                Periodo.builder().inicio(LocalDate.now()).fim(LocalDate.now()).build(), true, true,
+                Periodo.builder().inicio(LocalDate.now()).fim(LocalDate.now()).build(), false,true, true,
                 listaIdJogos, 1L);
 
         var consoleAntigo = Console.builder().id(1L).nome("Nome Velho").slug("nome-velho").imagemUrl("http://velha.com").build();
@@ -188,6 +206,18 @@ class ConsoleServiceTest {
 
         assertNotNull(resultado);
         verify(repository).save(consoleAntigo);
+    }
+
+    @Test
+    @DisplayName("Não deve atualizar console inativo")
+    void naoDeveAtualizarConsoleInativo() {
+        var dados = new ConsoleAtualizar("Novo", null, null, null, null,
+                null, null, false, false, false, List.of(), 1L);
+        var consoleInativo = Console.builder().id(1L).ativo(false).build();
+        when(repository.findById(1L)).thenReturn(Optional.of(consoleInativo));
+
+        assertThrows(InvalidoException.class, () -> service.atualizar(1L, dados));
+        verify(repository, never()).save(any(Console.class));
     }
 
     @Test
@@ -260,7 +290,7 @@ class ConsoleServiceTest {
 
         var dados = new ConsoleAtualizar("Novo", "fab", "pub", "50 milhões", "https://imagem.com",
                 Hardware.builder().cpu("cpu").build(),
-                Periodo.builder().inicio(LocalDate.now()).fim(LocalDate.now()).build(), true, true,
+                Periodo.builder().inicio(LocalDate.now()).fim(LocalDate.now()).build(), false, true, true,
                 jogosIdsMock, 1L);
 
         when(repository.findById(999L)).thenReturn(Optional.empty());

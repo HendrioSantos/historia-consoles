@@ -6,6 +6,8 @@ import historia_consoles.backend_Consoles.core.dto.console.ConsoleAtualizar;
 import historia_consoles.backend_Consoles.core.models.EntidadeAuditavel;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.hibernate.envers.AuditTable;
 import org.hibernate.envers.Audited;
@@ -30,15 +32,20 @@ public class Console extends EntidadeAuditavel {
     private Long id;
 
     @Column(nullable = false, unique = true)
+    @NotBlank(message = "O nome do console é obrigatório")
     private String nome;
     @Column(nullable = false)
+    @NotBlank(message = "O fabricante do console é obrigatório")
     private String fabricante;
     @Column(nullable = false)
+    @NotBlank(message = "A publicadora do console é obrigatória")
     private String publicadora;
     @Column(nullable = false, unique = true)
+    @NotBlank(message = "O slug do console é obrigatório")
     private String slug;
     private String imagemUrl;
     @Column(nullable = false)
+    @NotBlank(message = "As unidades vendidas são obrigatórias")
     private String unidadesVendidas;
 
     @Embedded
@@ -51,6 +58,7 @@ public class Console extends EntidadeAuditavel {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "geracao_id")
+    @NotNull(message = "A geração do console é obrigatória")
     private Geracao geracao;
 
     @OneToMany(mappedBy = "console")
@@ -76,9 +84,9 @@ public class Console extends EntidadeAuditavel {
         if (novoSlug != null && !novoSlug.isBlank()) this.slug = novoSlug;
         if (novaImagem != null && !novaImagem.isBlank()) this.imagemUrl = novaImagem;
 
-        this.ativo = dados.ativo();
-        this.descontinuado = dados.descontinuado();
-        this.retrocompatibilidade = dados.retrocompatibilidade();
+        if (dados.ativo() != null) this.ativo = dados.ativo();
+        if (dados.descontinuado() != null) this.descontinuado = dados.descontinuado();
+        if (dados.retrocompatibilidade() != null) this.retrocompatibilidade = dados.retrocompatibilidade();
 
         if (dados.hardware() != null) {
             this.hardware = mesclarHardware(dados.hardware());

@@ -7,6 +7,7 @@ import historia_consoles.backend_Consoles.core.dto.jogo.JogoDetalhar;
 import historia_consoles.backend_Consoles.core.dto.jogo.JogoListagem;
 import historia_consoles.backend_Consoles.core.exclusao.jogo.JogoMetodoExclusao;
 import historia_consoles.backend_Consoles.core.models.entities.Jogo;
+import historia_consoles.backend_Consoles.core.models.enums.TipoArmazenamento;
 import historia_consoles.backend_Consoles.core.repository.ConsoleRepository;
 import historia_consoles.backend_Consoles.core.repository.JogoRepository;
 import historia_consoles.backend_Consoles.filtradores.FiltradorSlug;
@@ -29,7 +30,6 @@ public class JogoService {
     private final ConsoleRepository consoleRepository;
     private final ValidadorImagemUrl imagemUrl;
     private final List<JogoMetodoExclusao> metodoExclusao;
-    private final FiltradorSlug sluger;
 
     @Transactional(readOnly = true)
     public JogoDetalhar encontrarJogoPorSlug(String slug){
@@ -79,7 +79,25 @@ public class JogoService {
                     log.warn("Falha ao atualizar: Jogo ID {} não cadastrado", id);
                     return new InvalidoException("Jogo não encontrado");
                 });
+
+        var tipoArmazenamentoFinal = dados.tipoArmazenamento() != null
+                ? dados.tipoArmazenamento()
+                : jogo.getTipoArmazenamento();
+        validarCompatibilidadeArmazenamento(tipoArmazenamentoFinal, dados.tamanhoArquivoBytes());
+
         jogo.atualizarJogo(dados);
+        if (tipoArmazenamentoFinal == TipoArmazenamento.CIRCUITO_ANALOGICO) {
+            jogo.limparTamanhoArquivoBytes();
+        }
+
+        if (dados.consoleId() != null) {
+            var console = consoleRepository.findByIdAndAtivoTrue(dados.consoleId())
+                    .orElseThrow(() -> {
+                        log.warn("Console ID {} não encontrado ou inativo", dados.consoleId());
+                        return new InvalidoException("Console não encontrado");
+                    });
+            jogo.alterarConsole(console);
+        }
 
         if (dados.imagemUrl() != null && !dados.imagemUrl().isBlank()) {
             log.debug("Validando nova URL de imagem para o jogo ID: {}", id);
@@ -103,6 +121,8 @@ public class JogoService {
     }
 
     private Jogo buildJogo(JogoCriar dados) {
+        validarCompatibilidadeArmazenamento(dados.tipoArmazenamento(), dados.tamanhoArquivoBytes());
+
         log.debug("Buscando console ID {} para vincular ao novo jogo", dados.consoleId());
         var console = consoleRepository.findByIdAndAtivoTrue(dados.consoleId())
                 .orElseThrow(() -> {
@@ -118,7 +138,7 @@ public class JogoService {
                 .nome(dados.nome())
                 .desenvolvedora(dados.desenvolvedora())
                 .publicadora(dados.publicadora())
-                .tamanhoArquivo(dados.tamanhoArquivo())
+                .tamanhoArquivoBytes(dados.tamanhoArquivoBytes())
                 .jogoModo(dados.jogoModo())
                 .imagemUrl(imagemValidada)
                 .urlVideo(dados.urlVideo())
@@ -128,8 +148,17 @@ public class JogoService {
                 .jogoStatus(dados.jogoStatus())
                 .midiaOriginal(dados.midiaOriginal())
                 .notaCritica(dados.notaCritica())
-                .slug(FiltradorSlug.gerarSlug(dados.nome()))
+                .anoLancamento(dados.anoLancamento())
+                .notasTecnicas(dados.notasTecnicas())
+                .tipoArmazenamento(dados.tipoArmazenamento())
+                .slug(FiltradorSlug.gerarSlug(dados.nome() + "-" + dados.anoLancamento()))
                 .build();
+    }
+
+    private void validarCompatibilidadeArmazenamento(TipoArmazenamento tipo, Long tamanhoArquivoBytes) {
+        if (tipo == TipoArmazenamento.CIRCUITO_ANALOGICO && tamanhoArquivoBytes != null) {
+            throw new InvalidoException("Circuito analógico não pode possuir tamanho de arquivo em bytes");
+        }
     }
 
 }

@@ -1,0 +1,1 @@
+ALTER TABLE jogos ALTER COLUMN ano_lancamento SET NOT NULL;

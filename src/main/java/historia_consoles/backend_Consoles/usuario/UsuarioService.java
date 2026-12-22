@@ -25,7 +25,7 @@ public class UsuarioService {
         if (usuario == null){
             throw new InvalidoException("Usuário não encontrado");
         }
-        return (Usuario) usuario;
+        return usuario;
     }
 
     @Transactional
@@ -33,7 +33,7 @@ public class UsuarioService {
         var usuario = Usuario.builder()
                 .login(dados.login())
                 .senha(encoder.encode(dados.senha()))
-                .role(dados.role())
+                .role(Role.LEITOR)
                 .ativo(true)
                 .build();
         return usuarioRepository.save(usuario);
@@ -42,7 +42,7 @@ public class UsuarioService {
     @Transactional
     public Usuario atualizarInformacoes(AtualizarUsuario dados){
         var usuario = encontrarUsuario(dados.login());
-        usuario.atualizarInformacoes(dados);
+        usuario.atualizarInformacoes(dados, encoder);
         return usuarioRepository.save(usuario);
     }
 

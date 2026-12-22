@@ -12,33 +12,28 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springdoc.core.converters.models.PageableAsQueryParam;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @RestController
 @RequestMapping("/jogo")
 @RequiredArgsConstructor
+@Validated
 @Slf4j
 @Tag(name = "Jogos", description = "Endpoints para gerenciamento do catálogo de títulos de videogames")
 public class JogoController {
 
     private final JogoService service;
-
-    private String getUsuarioLogado(){
-        var autenticado = SecurityContextHolder.getContext().getAuthentication();
-        if (autenticado != null && autenticado.isAuthenticated()){
-            return autenticado.getName();
-        }
-        return "ANÔNIMO";
-    }
 
     @GetMapping
     @Operation(summary = "Listar jogos de um console", description = "Retorna uma lista paginada de todos os jogos associados a um console específico. Requer autenticação (LEITOR).")
@@ -49,7 +44,7 @@ public class JogoController {
             @ApiResponse(responseCode = "401", description = "Token JWT ausente ou inválido.")
     })
     public ResponseEntity<Page<JogoListagem>> listarJogosPorConsole(
-            @RequestParam("consoleId") @Parameter(description = "ID do console para filtrar os jogos", example = "1") Long consoleId,
+            @RequestParam(name = "consoleId") @Parameter(description = "ID do console para filtrar os jogos", example = "1", required = true) @Positive(message = "O ID do console deve ser positivo") Long consoleId,
             @PageableDefault(sort = "id") @Parameter(hidden = true) Pageable paginacao) {
         log.debug("Requisição recebida para listar jogos do console ID: {}", consoleId);
         var jogos = service.listarPorConsole(consoleId, paginacao);
@@ -64,10 +59,10 @@ public class JogoController {
             @ApiResponse(responseCode = "401", description = "Não autorizado."),
             @ApiResponse(responseCode = "404", description = "Jogo não encontrado.")
     })
-    public ResponseEntity<JogoDetalhar> listarJogo (@PathVariable @Parameter(description = "ID do jogo", example = "5") Long id) {
+    public ResponseEntity<JogoDetalhar> listarJogo (@PathVariable("id") @Parameter(description = "ID do jogo", example = "5", required = true) @Positive(message = "O ID do jogo deve ser positivo") Long id) {
         log.debug("Requisição recebida para buscar jogo ID: {}", id);
-        var jogos = service.encontrarJogo(id);
-        return ResponseEntity.ok(jogos);
+        var jogo = service.encontrarJogo(id);
+        return ResponseEntity.ok(jogo);
     }
 
     @GetMapping("/slug/{slug}")
@@ -78,7 +73,7 @@ public class JogoController {
             @ApiResponse(responseCode = "401", description = "Não autorizado."),
             @ApiResponse(responseCode = "404", description = "Slug não encontrado.")
     })
-    public ResponseEntity<JogoDetalhar> buscarPorSlug(@PathVariable @Parameter(description = "Slug do jogo", example = "super-mario-world") String slug) {
+    public ResponseEntity<JogoDetalhar> buscarPorSlug(@PathVariable("slug") @Parameter(description = "Slug do jogo", example = "super-mario-world", required = true) @NotBlank(message = "O slug do jogo é obrigatório") String slug) {
         log.debug("Requisição recebida para buscar jogo pelo slug: {}", slug);
         var jogo = service.encontrarJogoPorSlug(slug);
         return ResponseEntity.ok(jogo);
@@ -109,7 +104,7 @@ public class JogoController {
             @ApiResponse(responseCode = "403", description = "Permissão negada."),
             @ApiResponse(responseCode = "404", description = "Jogo não encontrado.")
     })
-    public ResponseEntity<JogoListagem> atualizar(@PathVariable @Parameter(description = "ID do jogo a ser atualizado") Long id, @RequestBody @Valid JogoAtualizar dados) {
+    public ResponseEntity<JogoListagem> atualizar(@PathVariable("id") @Parameter(description = "ID do jogo a ser atualizado", required = true) @Positive(message = "O ID do jogo deve ser positivo") Long id, @RequestBody @Valid JogoAtualizar dados) {
         log.info("Requisição recebida para atualizar o jogo ID: {}", id);
         var jogoAtualizado = service.atualizar(id, dados);
         return ResponseEntity.ok(new JogoListagem(jogoAtualizado));
@@ -123,7 +118,10 @@ public class JogoController {
             @ApiResponse(responseCode = "401", description = "Não autorizado."),
             @ApiResponse(responseCode = "403", description = "Permissão negada.")
     })
-    public ResponseEntity<Void> deletar(@PathVariable @Parameter(description = "ID do jogo a ser deletado") Long id, @RequestParam @Parameter(description = "Se true, inativa o registro sem apagar fisicamente", example = "true") boolean logico) {
+    public ResponseEntity<Void> deletar(@PathVariable("id") @Parameter(description = "ID do jogo a ser deletado", required = true) @Positive(message = "O ID do jogo deve ser positivo") Long id,
+                                        @RequestParam(name = "logico", defaultValue = "true")
+                                        @Parameter(description = "Se true, inativa o registro sem apagar fisicamente", example = "true")
+                                        boolean logico) {
         log.info("Requisição recebida para exclusão do jogo ID: {}. Tipo exclusão lógica: {}", id, logico);
         service.processarExclusao(id, logico);
         return ResponseEntity.noContent().build();

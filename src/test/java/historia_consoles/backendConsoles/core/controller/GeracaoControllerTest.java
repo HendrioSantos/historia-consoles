@@ -10,6 +10,7 @@ import historia_consoles.backend_Consoles.core.models.entities.Geracao;
 import historia_consoles.backend_Consoles.core.models.enums.GeracaoCronologia;
 import historia_consoles.backend_Consoles.core.models.enums.GeracaoEmpresaDominante;
 import historia_consoles.backend_Consoles.core.service.GeracaoService;
+import historia_consoles.backend_Consoles.infra.security.SecurityFilter;
 import historia_consoles.backend_Consoles.testconfig.TestConfig;
 import historia_consoles.backend_Consoles.core.controller.GeracaoController;
 import org.junit.jupiter.api.DisplayName;
@@ -49,6 +50,8 @@ class GeracaoControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @MockBean
+    private SecurityFilter securityFilter;
 
     @Test
     @DisplayName("Deve retornar status 200 ao listar geracoes paginadas")

@@ -1,17 +1,14 @@
 package historia_consoles.backend_Consoles.core.dto.jogo;
 
 import historia_consoles.backend_Consoles.core.models.entities.Jogo;
-import historia_consoles.backend_Consoles.core.models.enums.JogoGenero;
-import historia_consoles.backend_Consoles.core.models.enums.JogoMidiaOriginal;
-import historia_consoles.backend_Consoles.core.models.enums.JogoStatus;
-import historia_consoles.backend_Consoles.core.models.enums.JogoModo;
+import historia_consoles.backend_Consoles.core.models.enums.*;
 
 public record JogoDetalhar(
         Long id,
         String nome,
         String desenvolvedora,
         String publicadora,
-        String tamanhoArquivo,
+        Long tamanhoArquivoBytes,
         String imagemUrl,
         String urlVideo,
         String diretorCriador,
@@ -23,7 +20,10 @@ public record JogoDetalhar(
         Integer notaCritica,
         boolean ativo,
         boolean retrocompatibilidade,
-        Long consoleId
+        Long consoleId,
+        Integer anoLancamento,
+        String notasTecnicas,
+        TipoArmazenamento tipoArmazenamento
         ) {
     public JogoDetalhar(Jogo jogo) {
         this(
@@ -31,7 +31,7 @@ public record JogoDetalhar(
                 jogo.getNome(),
                 jogo.getDesenvolvedora(),
                 jogo.getPublicadora(),
-                jogo.getTamanhoArquivo(),
+                jogo.getTamanhoArquivoBytes(),
                 jogo.getImagemUrl(),
                 jogo.getUrlVideo(),
                 jogo.getDiretorCriador(),
@@ -43,7 +43,10 @@ public record JogoDetalhar(
                 jogo.getNotaCritica(),
                 jogo.isAtivo(),
                 jogo.isRetrocompatibilidade(),
-                jogo.getConsole() != null ? jogo.getConsole().getId() : null
+                jogo.getConsole() != null ? jogo.getConsole().getId() : null,
+                jogo.getAnoLancamento(),
+                jogo.getNotasTecnicas(),
+                jogo.getTipoArmazenamento()
         );
     }
 }

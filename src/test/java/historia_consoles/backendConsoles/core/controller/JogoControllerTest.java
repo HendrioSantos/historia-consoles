@@ -13,7 +13,9 @@ import historia_consoles.backend_Consoles.core.models.enums.JogoGenero;
 import historia_consoles.backend_Consoles.core.models.enums.JogoMidiaOriginal;
 import historia_consoles.backend_Consoles.core.models.enums.JogoStatus;
 import historia_consoles.backend_Consoles.core.models.enums.JogoModo;
+import historia_consoles.backend_Consoles.core.models.enums.TipoArmazenamento;
 import historia_consoles.backend_Consoles.core.service.JogoService;
+import historia_consoles.backend_Consoles.infra.security.SecurityFilter;
 import historia_consoles.backend_Consoles.testconfig.TestConfig;
 import historia_consoles.backend_Consoles.core.controller.JogoController;
 import org.junit.jupiter.api.DisplayName;
@@ -51,6 +53,9 @@ class JogoControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockBean
+    private SecurityFilter securityFilter;
 
     @Test
     @DisplayName("Deve retornar status 200 ao listar jogos paginados")
@@ -123,9 +128,10 @@ class JogoControllerTest {
     @Test
     @DisplayName("Deve retornar status 201 ao criar um novo jogo valido")
     void deveCriarJogoComSucesso() throws Exception {
-        var dtoCriar = new JogoCriar("Chrono Trigger", "Square", "Square", "4MB",
+        var dtoCriar = new JogoCriar("Chrono Trigger", "Square", "Square", 4096L,
                 JogoModo.SOLO, "http://imagem.com", "https://video.com", "Sakaguchi", 1L,
-                JogoGenero.RPG, JogoStatus.LANCADO, JogoMidiaOriginal.CARTUCHO, 96);
+                JogoGenero.RPG, JogoStatus.LANCADO, JogoMidiaOriginal.CARTUCHO, 96, 1995,
+                null, TipoArmazenamento.CARTUCHO_ROM);
         var geracao = Geracao.builder().id(1L).nome("Quarta Geração").build();
         var console = Console.builder().id(1L).nome("Super Nintendo").geracao(geracao).jogos(List.of()).build();
         var jogoSalvo = Jogo.builder().id(10L).nome("Chrono Trigger").console(console).build();
@@ -143,9 +149,10 @@ class JogoControllerTest {
     @Test
     @DisplayName("Deve retornar status 200 ao atualizar dados de um jogo")
     void deveAtualizarJogoComSucesso() throws Exception {
-        var dtoAtualizar = new JogoAtualizar("Nome Novo", "dev", "publi", "4MB",
+        var dtoAtualizar = new JogoAtualizar("Nome Novo", "dev", "publi", 4096L,
                 "http://imagem.com", "https://video.com", "Diretor", JogoModo.SOLO, JogoGenero.RPG,
-                JogoStatus.LANCADO, JogoMidiaOriginal.CARTUCHO, 95, true, false, 1L);
+                JogoStatus.LANCADO, JogoMidiaOriginal.CARTUCHO, 95, true, false, 1995, null,
+                TipoArmazenamento.CARTUCHO_ROM, 1L);
         var geracao = Geracao.builder().id(1L).nome("Quarta Geração").build();
         var console = Console.builder().id(1L).nome("Super Nintendo").geracao(geracao).jogos(List.of()).build();
         var jogoAtualizado = Jogo.builder().id(1L).nome("Nome Novo").console(console).build();
@@ -174,8 +181,8 @@ class JogoControllerTest {
     @Test
     @DisplayName("Deve retornar status 400 ao tentar criar jogo com dados invalidos no DTO")
     void deveRetornar400AoCriarJogoInvalido() throws Exception {
-        var dtoInvalido = new JogoCriar("", "", "", "", null,
-                "", "", "", null, null, null, null, 0);
+        var dtoInvalido = new JogoCriar("", "", "", null, null,
+                "", "", "", null, null, null, null, 0, null, null, null);
         var jsonInput = objectMapper.writeValueAsString(dtoInvalido);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/jogo")
@@ -217,9 +224,10 @@ class JogoControllerTest {
     @Test
     @DisplayName("Deve retornar status 400 ao tentar atualizar um jogo que nao existe")
     void deveRetornar400AoAtualizarJogoInexistente() throws Exception {
-        var dtoAtualizar = new JogoAtualizar("Nome Novo", "dev", "publi", "4MB",
+        var dtoAtualizar = new JogoAtualizar("Nome Novo", "dev", "publi", 4096L,
                 "http://imagem.com", "https://video.com", "Diretor", JogoModo.SOLO, JogoGenero.RPG,
-                JogoStatus.LANCADO, JogoMidiaOriginal.CARTUCHO, 95, true, false, 1L);
+                JogoStatus.LANCADO, JogoMidiaOriginal.CARTUCHO, 95, true, false, 1995, null,
+                TipoArmazenamento.CARTUCHO_ROM, 1L);
         var jsonInput = objectMapper.writeValueAsString(dtoAtualizar);
 
         when(service.atualizar(eq(999L), any(JogoAtualizar.class))).thenThrow(new InvalidoException("Jogo não encontrado"));

@@ -16,10 +16,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -35,8 +33,7 @@ public class ConsoleService {
     private final List<ConsoleExclusao> metodoExclusao;
 
     @Transactional(readOnly = true)
-    public Page<ConsoleListagem> listarPorGeracao(@PathVariable("geracaoId") Long geracaoId,
-                                                  @PageableDefault(sort = "id") Pageable paginacao) {
+    public Page<ConsoleListagem> listarPorGeracao(Long geracaoId, Pageable paginacao) {
         log.info("Listando consoles da geração ID: {}. Página: {}, Tamanho: {}", geracaoId, paginacao.getPageNumber(), paginacao.getPageSize());
         return repository.findAllByGeracaoIdAndAtivoTrue(geracaoId, paginacao)
                 .map(ConsoleListagem::new);
@@ -86,6 +83,9 @@ public class ConsoleService {
                     log.warn("Falha ao atualizar: Console ID {} não existe", id);
                     return new InvalidoException("Console não encontrado");
                 });
+        if (!console.isAtivo()) {
+            throw new InvalidoException("Console não encontrado");
+        }
 
         String novoSlug = (dados.nome() != null && !dados.nome().isBlank())
                 ? FiltradorSlug.gerarSlug(dados.nome())
@@ -122,6 +122,9 @@ public class ConsoleService {
                     log.warn("Falha na validação: Geração ID {} não foi encontrada", dados.geracaoId());
                     return new InvalidoException("Geração não encontrada");
                 });
+        if (!geracao.isAtivo()) {
+            throw new InvalidoException("Geração não encontrada");
+        }
         var imagem = (dados.imagemUrl() != null && !dados.imagemUrl().isBlank())
                 ? this.url.validarImagemUrl(dados.imagemUrl())
                 : null;
@@ -132,7 +135,7 @@ public class ConsoleService {
                 .publicadora(dados.publicadora())
                 .unidadesVendidas(dados.unidadesVendidas())
                 .geracao(geracao)
-                .imagemUrl(url.validarImagemUrl(imagem))
+                .imagemUrl(imagem)
                 .slug(FiltradorSlug.gerarSlug(dados.nome()))
                 .hardware(Hardware.builder()
                         .cpu(dados.hardware().getCpu())

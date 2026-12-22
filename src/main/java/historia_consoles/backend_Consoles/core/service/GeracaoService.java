@@ -5,9 +5,7 @@ import historia_consoles.backend_Consoles.core.dto.geracao.GeracaoAtualizar;
 import historia_consoles.backend_Consoles.core.dto.geracao.GeracaoCriar;
 import historia_consoles.backend_Consoles.core.dto.geracao.GeracaoListagem;
 import historia_consoles.backend_Consoles.core.exclusao.geracao.GeracaoExclusao;
-import historia_consoles.backend_Consoles.core.models.OrdemGeracao;
 import historia_consoles.backend_Consoles.core.models.entities.Geracao;
-import historia_consoles.backend_Consoles.core.models.enums.GeracaoCronologia;
 import historia_consoles.backend_Consoles.core.repository.GeracaoRepository;
 import historia_consoles.backend_Consoles.filtradores.FiltradorSlug;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +24,6 @@ public class GeracaoService {
 
     private final GeracaoRepository repository;
     private final List<GeracaoExclusao> excluir;
-    private final FiltradorSlug slugger;
 
     @Transactional(readOnly = true)
     public Geracao encontrarGeracao(Long id) {
@@ -57,11 +54,13 @@ public class GeracaoService {
         log.info("Iniciando criação de nova geração: '{}', Número: {}", dados.nome(), dados.numeroGeracao());
         var geracao = buildGeracao(dados);
 
-        if (!geracao.isAtual()){
+        if (geracao.isAtual()){
             repository.findByAtualTrue().ifPresent(geracaoAntiga -> {
-                log.info("Removendo status de 'Atual' da geração antiga ID: {}", geracaoAntiga.getId());
-                geracaoAntiga.setAtual(false);
-                repository.save(geracaoAntiga);
+                if (!geracaoAntiga.getId().equals(geracao.getId())) {
+                    log.info("Removendo status de 'Atual' da geração antiga ID: {}", geracaoAntiga.getId());
+                    geracaoAntiga.setAtual(false);
+                    repository.save(geracaoAntiga);
+                }
             });
         }
         log.info("Geração '{}' criada com sucesso. ID gerado: {}", geracao.getNome(), geracao.getId());
@@ -73,15 +72,17 @@ public class GeracaoService {
         log.info("Iniciando atualização da geração ID: {}", id);
         var geracao = repository.findByIdAndAtivoTrue(id)
                 .orElseThrow(() -> new InvalidoException("Não encontrei a geração"));
-        geracao.atualizarInformacoes(dados, this.slugger);
+        if (Boolean.TRUE.equals(dados.atual())) {
+            repository.findByAtualTrue().ifPresent(geracaoAtual -> {
+                if (!geracaoAtual.getId().equals(id)) {
+                    geracaoAtual.setAtual(false);
+                    repository.save(geracaoAtual);
+                }
+            });
+        }
+        geracao.atualizarInformacoes(dados);
         log.info("Geração ID {} atualizada com sucesso", id);
         return repository.save(geracao);
-    }
-
-    private GeracaoCronologia processarGeracao(Integer valor) {
-        log.debug("Processando cronologia para a geração número: {}", valor);
-        var geracao = new OrdemGeracao(valor);
-        return geracao.obterCronologia();
     }
 
     public void deletarGeracao(Long id, boolean logico) {

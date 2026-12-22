@@ -11,6 +11,9 @@ public class ValidadorImagemUrl {
     public String validarImagemUrl(String url) {
         log.debug("Executando validação para a URL da imagem: {}", url);
 
+        if (url == null || url.isBlank()) {
+            throw new InvalidoException("A URL da imagem não pode ser vazia");
+        }
         boolean ehValido = url.startsWith("http://") || url.startsWith("https://");
         if (!ehValido) {
             throw new InvalidoException("A URL da imagem deve ser http ou https");

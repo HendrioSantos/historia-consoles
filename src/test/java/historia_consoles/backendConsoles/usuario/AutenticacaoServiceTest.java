@@ -16,6 +16,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -50,6 +51,15 @@ class AutenticacaoServiceTest {
 
         assertNotNull(resultado);
         assertEquals("user_teste", resultado.getUsername());
+    }
+
+    @Test
+    @DisplayName("Deve lançar exceção quando o usuário não existir")
+    void deveLancarExcecaoQuandoUsuarioNaoExistir() {
+        when(repository.findByLogin("inexistente")).thenReturn(null);
+
+        assertThrows(UsernameNotFoundException.class,
+                () -> service.loadUserByUsername("inexistente"));
     }
 
     @Test
